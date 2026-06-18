@@ -4,13 +4,19 @@ include 'connect.php';
 include 'zaglavlje.php';
 
 $kategorije = array('vijesti' => 'Vijesti', 'sport' => 'Sport');
+$query = "SELECT * FROM vijesti WHERE arhiva=0 AND kategorija=? ORDER BY id DESC LIMIT 5";
+$stmt = mysqli_stmt_init($dbc);
 
 foreach ($kategorije as $kljuc => $naziv) {
     echo '<section class="rubrika">';
     echo '<h2>' . $naziv . '</h2>';
 
-    $query = "SELECT * FROM vijesti WHERE arhiva=0 AND kategorija='" . $kljuc . "' ORDER BY id DESC LIMIT 5";
-    $result = mysqli_query($dbc, $query);
+    $result = false;
+    if (mysqli_stmt_prepare($stmt, $query)) {
+        mysqli_stmt_bind_param($stmt, 's', $kljuc);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+    }
 
     if ($result && mysqli_num_rows($result) > 0) {
         echo '<div class="kartice">';
